@@ -1,0 +1,172 @@
+--Queries
+
+USE HospitalAnalytics;
+GO
+
+-- Q1:Patients admitted in 2024 with length of stay
+-- Concept: Common Table Expression (WITH clause)
+WITH PatientStay AS (
+    SELECT
+        PatientID,
+        Name,
+        AdmissionDate,
+        DischargeDate,
+        DATEDIFF(DAY, AdmissionDate, ISNULL(DischargeDate, GETDATE())) AS StayDays
+    FROM Patients
+    WHERE YEAR(AdmissionDate) = 2024
+)
+SELECT * FROM PatientStay WHERE StayDays > 5;
+
+-- Q2:Rank patients by age within each department
+-- Concept: RANK() OVER (PARTITION BY ... ORDER BY ...)
+SELECT
+    p.Name,
+    dp.DeptName,
+    p.Age,
+    RANK() OVER (PARTITION BY dp.DeptName ORDER BY p.Age DESC) AS AgeRankInDept
+FROM Patients p
+JOIN Departments dp ON p.DeptID = dp.DeptID;
+
+-- Q3:Running Total of Appointment Fees by Month
+-- Concept: SUM() OVER (ORDER BY ...) for cumulative sum
+WITH MonthlyFee AS (
+    SELECT
+        FORMAT(AppointmentDate, 'yyyy-MM') AS Month,
+        MIN(AppointmentDate) AS MonthStart,
+        SUM(Fee) AS MonthlyFee
+    FROM Appointments
+    GROUP BY FORMAT(AppointmentDate, 'yyyy-MM')
+)
+SELECT
+    Month,
+    MonthlyFee,
+    SUM(MonthlyFee) OVER (ORDER BY MonthStart ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS RunningTotalFee
+FROM MonthlyFee
+ORDER BY MonthStart;
+
+-- Q4:Previous and Next appointment date per patient
+-- Concept: Access previous/next row value without self-join
+SELECT
+    p.Name,
+    a.AppointmentDate,
+    LAG(a.AppointmentDate) OVER (PARTITION BY a.PatientID ORDER BY a.AppointmentDate) AS PrevAppointment,
+    LEAD(a.AppointmentDate) OVER (PARTITION BY a.PatientID ORDER BY a.AppointmentDate) AS NextAppointment
+FROM Appointments a
+JOIN Patients p ON a.PatientID = p.PatientID;
+
+-- Q5: ROW_NUMBER - Top 2 most recent patients per department
+-- Concept: Number rows within partition, then filter
+WITH RankedPatients AS (
+    SELECT
+        p.Name,
+        dp.DeptName,
+        p.AdmissionDate,
+        ROW_NUMBER() OVER (PARTITION BY dp.DeptName ORDER BY p.AdmissionDate DESC) AS rn
+    FROM Patients p
+    JOIN Departments dp ON p.DeptID = dp.DeptID
+)
+SELECT Name, DeptName, AdmissionDate
+FROM RankedPatients
+WHERE rn <= 2;
+
+-- Q6:Doctors hired in same department before another doctor
+-- Concept: Join table to itself
+SELECT
+    d1.Name AS SeniorDoctor,
+    d2.Name AS JuniorDoctor,
+    d1.Specialty
+FROM Doctors d1
+JOIN Doctors d2 ON d1.DeptID = d2.DeptID
+    AND d1.HireDate < d2.HireDate
+    AND d1.DoctorID <> d2.DoctorID;
+
+-- Q7:Doctors earning more than average of their department
+-- Concept: Subquery refers to outer query
+SELECT
+    d.Name,
+    d.Salary,
+    d.DeptID
+FROM Doctors d
+WHERE d.Salary > (
+    SELECT AVG(Salary)
+    FROM Doctors
+    WHERE DeptID = d.DeptID
+);
+
+-- Q8:Patient age category and stay status
+SELECT
+    Name,
+    Age,
+    CASE
+        WHEN Age < 18 THEN 'Minor'
+        WHEN Age BETWEEN 18 AND 60 THEN 'Adult'
+        ELSE 'Senior'
+    END AS AgeGroup,
+    CASE
+        WHEN DischargeDate IS NULL THEN 'Admitted'
+        ELSE 'Discharged'
+    END AS StayStatus
+FROM Patients;
+
+-- Q9:Patients discharged last 6 months
+-- Concept: DATEADD, DATEDIFF, EOMONTH
+SELECT Name, AdmissionDate, DischargeDate
+FROM Patients
+WHERE DischargeDate >= DATEADD(MONTH, -6, GETDATE())
+  AND DischargeDate IS NOT NULL;
+
+-- Q10:Appointment count per doctor per month
+-- Concept: Rotate rows to columns
+SELECT *
+FROM (
+    SELECT d.Name AS DoctorName, FORMAT(a.AppointmentDate, 'yyyy-MM') AS Month
+    FROM Appointments a
+    JOIN Doctors d ON a.DoctorID = d.DoctorID
+) AS SourceTable
+PIVOT (
+    COUNT(Month) FOR Month IN ([2024-01], [2024-02], [2024-03], [2024-04], [2024-05], [2024-06],
+                               [2024-07], [2024-08], [2024-09], [2024-10], [2024-11], [2024-12])
+) AS PivotTable;
+
+-- Q11:Department and Gender subtotals
+-- Concept: Hierarchical aggregation
+SELECT
+    dp.DeptName,
+    p.Gender,
+    COUNT(*) AS PatientCount
+FROM Patients p
+JOIN Departments dp ON p.DeptID = dp.DeptID
+GROUP BY ROLLUP (dp.DeptName, p.Gender);
+
+-- Q12:Store intermediate result then query
+-- Concept: Temp table for multi-step logic
+SELECT
+    p.PatientID,
+    p.Name,
+    DATEDIFF(DAY, p.AdmissionDate, ISNULL(p.DischargeDate, GETDATE())) AS StayDays
+INTO #TempStay
+FROM Patients p;
+
+SELECT * FROM #TempStay WHERE StayDays > 7;
+DROP TABLE IF EXISTS #TempStay;
+
+-- Q13:Top 3 highest paid doctors including ties
+-- Concept: WITH TIES includes equal values at cutoff
+SELECT TOP 3 WITH TIES Name, Salary, DeptID
+FROM Doctors
+ORDER BY Salary DESC;
+
+-- Q14:Handle NULL discharge date
+SELECT
+    Name,
+    AdmissionDate,
+    ISNULL(CONVERT(VARCHAR(10), DischargeDate, 23), 'Still Admitted') AS DischargeStatus
+FROM Patients;
+
+-- Q15:Departments that have at least one patient
+-- Concept: Check existence without returning rows
+SELECT DeptName
+FROM Departments dp
+WHERE EXISTS (
+    SELECT 1 FROM Patients p WHERE p.DeptID = dp.DeptID
+);
