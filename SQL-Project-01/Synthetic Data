@@ -1,18 +1,16 @@
 -- HOSPITAL DATA 
+--Hospital synthetic Data
 
 INSERT INTO Departments (DeptName) VALUES
-('Cardiology'),
-('Neurology'),
-('Orthopedics'),
-('Pediatrics'),
-('General Surgery');
+('Cardiology'), ('Neurology'), ('Orthopedics'), ('Pediatrics'), ('General Surgery');
 
-INSERT INTO Doctors (Name, Specialty, DeptID) VALUES
-('Dr. Rajesh', 'Cardiologist', 1),
-('Dr. Priya', 'Neurologist', 2),
-('Dr. Amit', 'Orthopedic Surgeon', 3),
-('Dr. Sunita', 'Pediatrician', 4),
-('Dr. Vikram', 'Surgeon', 5);
+INSERT INTO Doctors (Name, Specialty, DeptID, HireDate, Salary) VALUES
+('Dr. Rajesh', 'Cardiologist', 1, '2018-03-15', 80000),
+('Dr. Priya', 'Neurologist', 2, '2019-06-20', 75000),
+('Dr. Amit', 'Orthopedic Surgeon', 3, '2017-11-05', 85000),
+('Dr. Sunita', 'Pediatrician', 4, '2020-01-10', 70000),
+('Dr. Vikram', 'Surgeon', 5, '2016-09-30', 90000),
+('Dr. Kavya', 'Cardiologist', 1, '2021-05-12', 72000);
 
 INSERT INTO Patients (Name, Age, Gender, AdmissionDate, DischargeDate, DeptID) VALUES
 ('Rahul Sharma', 45, 'Male', '2024-01-10', '2024-01-15', 1),
@@ -24,16 +22,20 @@ INSERT INTO Patients (Name, Age, Gender, AdmissionDate, DischargeDate, DeptID) V
 ('Mohan Lal', 70, 'Male', '2024-07-05', '2024-07-12', 2),
 ('Anita Rao', 40, 'Female', '2024-08-18', '2024-08-22', 1),
 ('Suresh Gupta', 50, 'Male', '2024-09-01', '2024-09-05', 3),
-('Meera Joshi', 35, 'Female', '2024-10-10', NULL, 4);
+('Meera Joshi', 35, 'Female', '2024-10-10', NULL, 4),
+('Ravi Patel', 65, 'Male', '2024-11-05', '2024-11-10', 1),
+('Neha Shah', 48, 'Female', '2024-12-01', NULL, 3);
 
-INSERT INTO Appointments (PatientID, DoctorID, AppointmentDate, Reason) VALUES
-(1, 1, '2024-01-09', 'Chest pain'),
-(2, 4, '2024-02-04', 'Child fever'),
-(3, 3, '2024-02-28', 'Knee pain'),
-(4, 1, '2024-04-11', 'Heart checkup'),
-(5, 5, '2024-05-19', 'Stomach pain'),
-(6, 4, '2024-06-09', 'Vaccination'),
-(7, 2, '2024-07-04', 'Headache'),
-(8, 1, '2024-08-17', 'BP problem'),
-(9, 3, '2024-08-30', 'Back pain'),
-(10, 4, '2024-10-09', 'Cold and cough');
+INSERT INTO Appointments (PatientID, DoctorID, AppointmentDate, Reason, Fee) VALUES
+(1, 1, '2024-01-09', 'Chest pain', 500),
+(2, 4, '2024-02-04', 'Child fever', 400),
+(3, 3, '2024-02-28', 'Knee pain', 600),
+(4, 1, '2024-04-11', 'Heart checkup', 500),
+(5, 5, '2024-05-19', 'Stomach pain', 700),
+(6, 4, '2024-06-09', 'Vaccination', 300),
+(7, 2, '2024-07-04', 'Headache', 550),
+(8, 1, '2024-08-17', 'BP problem', 500),
+(9, 3, '2024-08-30', 'Back pain', 600),
+(10, 4, '2024-10-09', 'Cold and cough', 400),
+(11, 6, '2024-11-04', 'ECG', 500),
+(12, 3, '2024-11-30', 'Physiotherapy', 550);
