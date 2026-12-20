@@ -1,0 +1,39 @@
+-- HOSPITAL DATA 
+
+INSERT INTO Departments (DeptName) VALUES
+('Cardiology'),
+('Neurology'),
+('Orthopedics'),
+('Pediatrics'),
+('General Surgery');
+
+INSERT INTO Doctors (Name, Specialty, DeptID) VALUES
+('Dr. Rajesh', 'Cardiologist', 1),
+('Dr. Priya', 'Neurologist', 2),
+('Dr. Amit', 'Orthopedic Surgeon', 3),
+('Dr. Sunita', 'Pediatrician', 4),
+('Dr. Vikram', 'Surgeon', 5);
+
+INSERT INTO Patients (Name, Age, Gender, AdmissionDate, DischargeDate, DeptID) VALUES
+('Rahul Sharma', 45, 'Male', '2024-01-10', '2024-01-15', 1),
+('Sita Devi', 32, 'Female', '2024-02-05', '2024-02-08', 4),
+('Amit Kumar', 60, 'Male', '2024-03-01', '2024-03-10', 3),
+('Pooja Singh', 28, 'Female', '2024-04-12', '2024-04-14', 1),
+('Rajesh Verma', 55, 'Male', '2024-05-20', NULL, 5),
+('Kavya Nair', 7, 'Female', '2024-06-10', '2024-06-12', 4),
+('Mohan Lal', 70, 'Male', '2024-07-05', '2024-07-12', 2),
+('Anita Rao', 40, 'Female', '2024-08-18', '2024-08-22', 1),
+('Suresh Gupta', 50, 'Male', '2024-09-01', '2024-09-05', 3),
+('Meera Joshi', 35, 'Female', '2024-10-10', NULL, 4);
+
+INSERT INTO Appointments (PatientID, DoctorID, AppointmentDate, Reason) VALUES
+(1, 1, '2024-01-09', 'Chest pain'),
+(2, 4, '2024-02-04', 'Child fever'),
+(3, 3, '2024-02-28', 'Knee pain'),
+(4, 1, '2024-04-11', 'Heart checkup'),
+(5, 5, '2024-05-19', 'Stomach pain'),
+(6, 4, '2024-06-09', 'Vaccination'),
+(7, 2, '2024-07-04', 'Headache'),
+(8, 1, '2024-08-17', 'BP problem'),
+(9, 3, '2024-08-30', 'Back pain'),
+(10, 4, '2024-10-09', 'Cold and cough');
