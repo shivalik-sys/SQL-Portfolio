@@ -1,0 +1,55 @@
+--Basic Problem Queries
+
+-- 1. Show all patients
+SELECT * FROM Patients;
+
+-- 2. Show all doctors with their department name
+SELECT d.Name AS DoctorName, d.Specialty, dp.DeptName
+FROM Doctors d
+JOIN Departments dp ON d.DeptID = dp.DeptID;
+
+-- 3. Count patients in each department
+SELECT dp.DeptName, COUNT(p.PatientID) AS PatientCount
+FROM Departments dp
+LEFT JOIN Patients p ON dp.DeptID = p.DeptID
+GROUP BY dp.DeptName;
+
+-- 4. Show patients who are still admitted (no discharge date)
+SELECT Name, Age, AdmissionDate
+FROM Patients
+WHERE DischargeDate IS NULL;
+
+-- 5. Show appointments with patient and doctor names
+SELECT a.AppointmentDate, p.Name AS PatientName, d.Name AS DoctorName, a.Reason
+FROM Appointments a
+JOIN Patients p ON a.PatientID = p.PatientID
+JOIN Doctors d ON a.DoctorID = d.DoctorID;
+
+-- 6. Count appointments per doctor
+SELECT d.Name AS DoctorName, COUNT(a.AppointmentID) AS AppointmentCount
+FROM Doctors d
+LEFT JOIN Appointments a ON d.DoctorID = a.DoctorID
+GROUP BY d.Name;
+
+-- 7. Show male patients only
+SELECT Name, Age, DeptID
+FROM Patients
+WHERE Gender = 'Male';
+
+-- 8. Show average age of patients by department
+SELECT dp.DeptName, AVG(p.Age) AS AverageAge
+FROM Departments dp
+JOIN Patients p ON dp.DeptID = p.DeptID
+GROUP BY dp.DeptName;
+
+-- 9. Show patients admitted in 2024
+SELECT Name, AdmissionDate, DischargeDate
+FROM Patients
+WHERE YEAR(AdmissionDate) = 2024;
+
+-- 10. Show departments with more than 1 patient
+SELECT dp.DeptName, COUNT(p.PatientID) AS PatientCount
+FROM Departments dp
+JOIN Patients p ON dp.DeptID = p.DeptID
+GROUP BY dp.DeptName
+HAVING COUNT(p.PatientID) > 1;
