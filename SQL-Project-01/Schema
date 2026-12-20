@@ -1,0 +1,33 @@
+--Hospital Schema
+drop database if exists HospitalDB;
+CREATE DATABASE HospitalDB;
+USE HospitalDB;
+CREATE TABLE Departments (
+    DeptID INT PRIMARY KEY IDENTITY(1,1),
+    DeptName NVARCHAR(50) NOT NULL
+);
+
+CREATE TABLE Doctors (
+    DoctorID INT PRIMARY KEY IDENTITY(1,1),
+    Name NVARCHAR(100) NOT NULL,
+    Specialty NVARCHAR(50),
+    DeptID INT REFERENCES Departments(DeptID)
+);
+
+CREATE TABLE Patients (
+    PatientID INT PRIMARY KEY IDENTITY(1,1),
+    Name NVARCHAR(100) NOT NULL,
+    Age INT,
+    Gender NVARCHAR(10),
+    AdmissionDate DATE,
+    DischargeDate DATE,
+    DeptID INT REFERENCES Departments(DeptID)
+);
+
+CREATE TABLE Appointments (
+    AppointmentID INT PRIMARY KEY IDENTITY(1,1),
+    PatientID INT REFERENCES Patients(PatientID),
+    DoctorID INT REFERENCES Doctors(DoctorID),
+    AppointmentDate DATE,
+    Reason NVARCHAR(200)
+);
