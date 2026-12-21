@@ -2,6 +2,23 @@
 CREATE DATABASE EnterpriseHMS;
 USE EnterpriseHMS;
 
+--Departments Table
+CREATE TABLE Departments (
+    DeptID INT PRIMARY KEY IDENTITY(1,1),
+    DeptName NVARCHAR(50) NOT NULL,
+    CurrentLoad INT DEFAULT 0, 
+    MaxCapacity INT DEFAULT 50
+);
+
+--Doctors Table
+CREATE TABLE Doctors (
+    DoctorID INT PRIMARY KEY IDENTITY(1,1),
+    Name NVARCHAR(100) NOT NULL,
+    Specialty NVARCHAR(50),
+    DeptID INT REFERENCES Departments(DeptID),
+    Salary DECIMAL(10,2)
+);
+
 -- Audit Table
 CREATE TABLE AuditLogs (
     LogID INT IDENTITY(1,1) PRIMARY KEY,
@@ -9,6 +26,15 @@ CREATE TABLE AuditLogs (
     Operation NVARCHAR(10),
     LogDate DATETIME2 DEFAULT SYSUTCDATETIME(),
     Username NVARCHAR(50) DEFAULT SUSER_SNAME()
+);
+
+--Audit Archive Table
+CREATE TABLE AuditLogsArchive (
+    LogID INT PRIMARY KEY,
+    TableName NVARCHAR(50),
+    Operation NVARCHAR(10),
+    LogDate DATETIME2,
+    Username NVARCHAR(50)
 );
 
 -- Patients 
@@ -22,12 +48,21 @@ CREATE TABLE Patients (
 )
 WITH (SYSTEM_VERSIONING = ON (HISTORY_TABLE = dbo.PatientsHistory));
 
+CREATE TABLE Admissions (
+    AdmissionID INT PRIMARY KEY IDENTITY(1,1),
+    PatientID INT REFERENCES Patients(PatientID),
+    DoctorID INT REFERENCES Doctors(DoctorID),
+    AdmissionDate DATETIME2 DEFAULT SYSUTCDATETIME(),
+    DischargeDate DATETIME2 NULL
+);
+
 -- Trigger for Audit Logging
-CREATE TRIGGER trg_AuditPatients
+CREATE OR ALTER TRIGGER trg_AuditPatients
 ON Patients
 AFTER UPDATE, DELETE
 AS
 BEGIN
+    SET NOCOUNT ON;
     INSERT INTO AuditLogs (TableName, Operation)
-    VALUES ('Patients', 'UPDATE','DELETE');
+    SELECT 'Patients', CASE WHEN EXISTS(SELECT * FROM deleted) AND EXISTS(SELECT * FROM inserted) THEN 'UPDATE' ELSE 'DELETE' END;
 END;
