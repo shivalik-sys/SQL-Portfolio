@@ -1,6 +1,6 @@
-# Hospital SQL Project - Beginner Level (SQL Server)
+# Hospital SQL Project
 
-Simple hospital database project with basic SQL queries for portfolio.
+hospital database project with SQL queries for portfolio.
 
 ## Skills Shown
 
