@@ -1,0 +1,58 @@
+---Problems Covering stored procedure
+-- TASK 1: Atomic Transfer
+-- Write a transaction to transfer a patient from Dept A to Dept B.
+-- 
+CREATE OR ALTER PROCEDURE sp_TransferPatient
+    @PatientID INT,
+    @FromDept INT,
+    @ToDept INT
+AS
+BEGIN
+    SET XACT_ABORT ON;
+    BEGIN TRY
+        BEGIN TRANSACTION;
+            UPDATE Departments SET CurrentLoad = CurrentLoad - 1 WHERE DeptID = @FromDept;
+            UPDATE Departments SET CurrentLoad = CurrentLoad + 1 WHERE DeptID = @ToDept;
+           UPDATE Patients SET DeptID = @ToDept WHERE PatientID = @PatientID;
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
+END;
+GO
+
+
+
+-- TASK 2: Performance Tuning
+-- Provide an EXPLAIN PLAN analysis for a join on 1M+ rows.
+-- Solution: Identify missing indexes or SARGable violations.
+-- BAD (Performance Killer - Index cannot be used)
+-- SELECT * FROM Patients WHERE YEAR(AdmissionDate) = 2024;
+
+-- GOOD (SARGable - Uses Index)
+-- SELECT * FROM Patients WHERE AdmissionDate >= '2024-01-01' AND AdmissionDate < '2025-01-01';
+
+
+
+
+-- TASK 3: Archive Logic
+-- Write a procedure that moves logs older than 1 year 
+-- to 'AuditLogsArchive' table and deletes them from live table.
+
+CREATE OR ALTER PROCEDURE sp_ArchiveOldLogs
+AS
+BEGIN
+    BEGIN TRY
+        BEGIN TRANSACTION;
+            INSERT INTO AuditLogsArchive SELECT * FROM AuditLogs WHERE LogDate < DATEADD(YEAR, -1, GETDATE());
+            DELETE FROM AuditLogs WHERE LogDate < DATEADD(YEAR, -1, GETDATE());
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
+END;
+GO
