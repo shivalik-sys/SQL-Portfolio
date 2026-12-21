@@ -1,0 +1,25 @@
+--Procedure to insert and update
+
+CREATE PROCEDURE sp_SecureAdmission
+    @PatientID INT,
+    @DoctorID INT,
+    @DeptID INT
+AS
+BEGIN
+    SET XACT_ABORT ON; 
+    BEGIN TRY
+        BEGIN TRANSACTION;
+            
+            INSERT INTO Admissions (PatientID, DoctorID, AdmissionDate) --admit patient
+            VALUES (@PatientID, @DoctorID, GETDATE());
+
+            UPDATE Departments SET CurrentLoad = CurrentLoad + 1 -- update load capacity
+            WHERE DeptID = @DeptID;
+
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        THROW; 
+    END CATCH
+END;
