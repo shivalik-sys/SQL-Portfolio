@@ -29,5 +29,5 @@ AFTER UPDATE, DELETE
 AS
 BEGIN
     INSERT INTO AuditLogs (TableName, Operation)
-    VALUES ('Patients', 'UPDATE/DELETE');
+    VALUES ('Patients', 'UPDATE','DELETE');
 END;
